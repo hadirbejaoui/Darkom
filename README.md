@@ -9,6 +9,19 @@ Ma contribution : les modules **Paiements** et **Logements**, et l'intégration 
 
 ---
 
+## Description
+
+Darna simplifie la location d'un logement, de la recherche jusqu'au paiement du loyer.
+
+- **Catalogue** : logements avec photos, recherche, filtres, tri et favoris
+- **Réservations** : demande du locataire, réponse du propriétaire, contrat en PDF
+- **Paiements** : loyers, cautions, retards et reçus en PDF
+- **Communauté** : avis notés, messagerie et notifications
+- **Administration** : gestion des comptes, des annonces, des signalements et des avis
+- **Trois rôles** : administrateur, propriétaire et locataire
+
+---
+
 ## Technologies
 
 | Élément | Version |
