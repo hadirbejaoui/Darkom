@@ -1,5 +1,4 @@
-<<<<<<< HEAD
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using Darna.Models
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
@@ -13,8 +12,6 @@
         if (uid != null) unreadCount = await NotificationService.CountUnreadAsync(uid);
     }
 }
-=======
->>>>>>> feature/properties-search
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -28,7 +25,6 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-<<<<<<< HEAD
     <header>
         <nav class="navbar navbar-expand-md dn-nav py-3">
             <div class="container">
@@ -41,12 +37,39 @@
                 <div class="collapse navbar-collapse" id="nav">
                     <ul class="navbar-nav me-auto ms-md-4">
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Accueil</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#biens">Biens</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Properties" asp-action="Index">Biens</a></li>
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Reviews" asp-action="Index">Avis</a></li>
                     </ul>
                     <ul class="navbar-nav align-items-md-center gap-2">
                         @if (SignInManager.IsSignedIn(User))
                         {
+                            @if (User.IsInRole("Tenant"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Properties" asp-action="Favorites">Favoris</a></li>
+                            }
+                            @if (User.IsInRole("Owner") || User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Properties" asp-action="Manage">Gérer les biens</a></li>
+                            }
+                            @if (User.IsInRole("Owner") || User.IsInRole("Tenant"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Reservations" asp-action="Index">Réservations</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Contracts" asp-action="Index">Contrats</a></li>
+                            }
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Paiements</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Payments" asp-action="Dashboard">Tableau de bord</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Payments" asp-action="Index">Liste</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Payments" asp-action="Create">Ajouter</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Payments" asp-action="History">Historique</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Payments" asp-action="Late">Retards</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Payments" asp-action="Deposits">Cautions</a></li>
+                                    </ul>
+                                </li>
+                            }
                             <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid"></i> Tableau de bord</a></li>
                             @if (User.IsInRole("Owner") || User.IsInRole("Tenant"))
                             {
@@ -84,6 +107,21 @@
 
     <div class="container pt-4">
         <main role="main">
+            @{
+                var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+            }
+            @if (controller == "Payments" || controller == "Properties")
+            {
+                <h1 class="h4 mb-3">@ViewData["Title"]</h1>
+            }
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
             @RenderBody()
         </main>
     </div>
@@ -95,70 +133,6 @@
         </div>
     </footer>
 
-=======
-    @{
-        // Sert à mettre en évidence la page ouverte dans le menu
-        var page = ViewContext.RouteData.Values["controller"] + "/" + ViewContext.RouteData.Values["action"];
-
-        // Personne connectée (module Logements)
-        var me = Darna.Services.CurrentUser.FromSession(Context.Session);
-    }
-    <div class="app">
-        <nav class="sidebar">
-            <a class="brand" asp-controller="Home" asp-action="Index">Darna</a>
-            <a class="@(page == "Payments/Dashboard" ? "active" : "")" asp-controller="Payments" asp-action="Dashboard">Tableau de bord</a>
-            <a class="@(page == "Payments/Index" ? "active" : "")" asp-controller="Payments" asp-action="Index">Paiements</a>
-            <a class="@(page == "Payments/Create" ? "active" : "")" asp-controller="Payments" asp-action="Create">Ajouter un paiement</a>
-            <a class="@(page == "Payments/History" ? "active" : "")" asp-controller="Payments" asp-action="History">Historique</a>
-            <a class="@(page == "Payments/Late" ? "active" : "")" asp-controller="Payments" asp-action="Late">Retards</a>
-            <a class="@(page == "Payments/Deposits" ? "active" : "")" asp-controller="Payments" asp-action="Deposits">Cautions</a>
-            <div class="menu-title">Logements</div>
-            <a class="@(page == "Properties/Index" ? "active" : "")" asp-controller="Properties" asp-action="Index">Catalogue</a>
-            @if (me.IsTenant)
-            {
-                <a class="@(page == "Properties/Favorites" ? "active" : "")" asp-controller="Properties" asp-action="Favorites">Mes favoris</a>
-            }
-            @if (me.CanAddProperty)
-            {
-                <a class="@(page == "Properties/Manage" ? "active" : "")" asp-controller="Properties" asp-action="Manage">Gérer les logements</a>
-                <a class="@(page == "Properties/Create" ? "active" : "")" asp-controller="Properties" asp-action="Create">Ajouter un logement</a>
-            }
-            <div class="menu-title">Général</div>
-            <a asp-controller="Home" asp-action="Index">Accueil</a>
-            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </nav>
-
-        <div class="content">
-            <header class="topbar">
-                <h1>@ViewData["Title"]</h1>
-                <div class="d-flex align-items-center gap-2">
-                    @if (me.IsLoggedIn)
-                    {
-                        <span class="text-muted">@me.Name (@me.Role)</span>
-                        <form method="post" asp-controller="Account" asp-action="Logout">
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">Déconnexion</button>
-                        </form>
-                    }
-                    else
-                    {
-                        <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-primary">Connexion</a>
-                    }
-                </div>
-            </header>
-            <main role="main" class="p-3 p-lg-4">
-                @if (TempData["Success"] != null)
-                {
-                    <div class="alert alert-success">@TempData["Success"]</div>
-                }
-                @if (TempData["Error"] != null)
-                {
-                    <div class="alert alert-danger">@TempData["Error"]</div>
-                }
-                @RenderBody()
-            </main>
-        </div>
-    </div>
->>>>>>> feature/properties-search
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

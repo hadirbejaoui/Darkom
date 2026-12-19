@@ -1,0 +1,52 @@
+@model List<Reservation>
+@{
+    ViewData["Title"] = "Mes réservations";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Mes réservations</h2>
+    <a class="btn btn-primary btn-sm" asp-controller="Properties" asp-action="Index">Chercher un logement</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Vous n'avez encore envoyé aucune demande. Choisissez un logement pour commencer.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover bg-white align-middle shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Logement</th>
+                    <th>Début</th>
+                    <th>Fin</th>
+                    <th>Durée</th>
+                    <th class="text-end">Loyer / mois</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Property.Title</td>
+                        <td>@r.StartDate.ToString("dd/MM/yyyy")</td>
+                        <td>@r.EndDate.ToString("dd/MM/yyyy")</td>
+                        <td>@r.DurationMonths mois</td>
+                        <td class="text-end">@r.MonthlyRent.ToString("N2") DT</td>
+                        <td><span class="badge @r.Status.ToBadge()">@r.Status.ToLabel()</span></td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@r.Id">Détails</a>
+                            @if (r.Contract != null)
+                            {
+                                <a class="btn btn-outline-success btn-sm" asp-controller="Contracts" asp-action="Details" asp-route-id="@r.Contract.Id">Contrat</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

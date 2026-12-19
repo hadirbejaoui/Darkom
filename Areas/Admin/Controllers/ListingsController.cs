@@ -1,4 +1,4 @@
-﻿using Darna.Data;
+using Darna.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +20,7 @@ namespace Darna.Areas.Admin.Controllers
         public async Task<IActionResult> Index()
         {
             var pending = await _context.Properties
-                .Where(p => p.Status == "Pending")
+                .Where(p => p.ModerationStatus == "Pending" && !p.IsDeleted)
                 .ToListAsync();
             return View(pending);
         }
@@ -31,7 +31,7 @@ namespace Darna.Areas.Admin.Controllers
             var property = await _context.Properties.FindAsync(id);
             if (property != null)
             {
-                property.Status = "Approved";
+                property.ModerationStatus = "Approved";
                 await _context.SaveChangesAsync();
             }
             return RedirectToAction("Index");
@@ -43,7 +43,7 @@ namespace Darna.Areas.Admin.Controllers
             var property = await _context.Properties.FindAsync(id);
             if (property != null)
             {
-                property.Status = "Rejected";
+                property.ModerationStatus = "Rejected";
                 await _context.SaveChangesAsync();
             }
             return RedirectToAction("Index");

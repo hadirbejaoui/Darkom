@@ -1,0 +1,53 @@
+@model List<Reservation>
+@{
+    ViewData["Title"] = "Demandes reçues";
+}
+
+<h2 class="mb-3">Demandes de réservation reçues</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Aucune demande pour le moment.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover bg-white align-middle shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Logement</th>
+                    <th>Locataire</th>
+                    <th>Période</th>
+                    <th class="text-end">Total loyers</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Property.Title</td>
+                        <td>@r.Tenant.FullName</td>
+                        <td>@r.StartDate.ToString("dd/MM/yyyy") &rarr; @r.EndDate.ToString("dd/MM/yyyy") (@r.DurationMonths mois)</td>
+                        <td class="text-end">@r.TotalAmount.ToString("N2") DT</td>
+                        <td><span class="badge @r.Status.ToBadge()">@r.Status.ToLabel()</span></td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@r.Id">Détails</a>
+                            @if (r.Status == ReservationStatus.Pending)
+                            {
+                                <form asp-action="Accept" asp-route-id="@r.Id" asp-route-returnTo="list" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-success btn-sm">Accepter</button>
+                                </form>
+                            }
+                            @if (r.Contract != null)
+                            {
+                                <a class="btn btn-outline-success btn-sm" asp-controller="Contracts" asp-action="Details" asp-route-id="@r.Contract.Id">Contrat</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

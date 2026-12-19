@@ -1,4 +1,4 @@
-﻿@model List<Darna.Models.ApplicationUser>
+@model List<Darna.Models.ApplicationUser>
 @{
     ViewData["Title"] = "Utilisateurs";
     var roles = (Dictionary<string, string>)ViewBag.Roles;
@@ -6,10 +6,6 @@
 
 <h2 class="admin-title">Gestion des utilisateurs</h2>
 
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-warning rounded-4">@TempData["Error"]</div>
-}
 
 <div class="admin-table-card">
     <div class="table-responsive">

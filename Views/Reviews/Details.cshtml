@@ -22,14 +22,6 @@
     }
 </p>
 
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success rounded-4">@TempData["Success"]</div>
-}
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-warning rounded-4">@TempData["Error"]</div>
-}
 
 @* Formulaire : seulement pour un locataire qui n'a pas encore donné son avis *@
 @if (User.IsInRole("Tenant") && !alreadyReviewed)

@@ -1,0 +1,46 @@
+@model List<RentalContract>
+@{
+    ViewData["Title"] = "Mes contrats";
+}
+
+<h2 class="mb-3">Mes contrats de location</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Aucun contrat pour le moment. Un contrat est créé automatiquement quand une réservation est acceptée.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover bg-white align-middle shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>N° contrat</th>
+                    <th>Logement</th>
+                    <th>Locataire</th>
+                    <th>Période</th>
+                    <th class="text-end">Loyer</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.ContractNumber</td>
+                        <td>@c.Reservation.Property.Title</td>
+                        <td>@c.Reservation.Tenant.FullName</td>
+                        <td>@c.StartDate.ToString("dd/MM/yyyy") &rarr; @c.EndDate.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end">@c.MonthlyRent.ToString("N2") DT</td>
+                        <td><span class="badge @c.Status.ToBadge()">@c.Status.ToLabel()</span></td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@c.Id">Détails</a>
+                            <a class="btn btn-outline-success btn-sm" asp-action="DownloadPdf" asp-route-id="@c.Id">PDF</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

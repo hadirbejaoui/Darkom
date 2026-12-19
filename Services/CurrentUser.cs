@@ -1,47 +1,43 @@
+using System.Security.Claims;
 using Darna.Models;
 
 namespace Darna.Services
 {
-    // L'utilisateur connecté, lu dans la session.
-    // (Connexion simplifiée en attendant un vrai système de comptes.)
+    // L'utilisateur connecté, lu dans le compte (module Authentification)
     public class CurrentUser
     {
         public const string RoleAdmin = "Admin";
-        public const string RoleOwner = "Proprietaire";
-        public const string RoleTenant = "Locataire";
+        public const string RoleOwner = "Owner";
+        public const string RoleTenant = "Tenant";
 
-        public string? Role { get; set; }
-        public int UserId { get; set; }
-        public string Name { get; set; } = "";
+        public string? Id { get; set; }
 
-        public bool IsLoggedIn => Role != null;
-        public bool IsAdmin => Role == RoleAdmin;
-        public bool IsOwner => Role == RoleOwner;
-        public bool IsTenant => Role == RoleTenant;
+        // Numéro de la fiche locataire (seulement pour un locataire)
+        public int TenantId { get; set; }
+
+        public bool IsAdmin { get; set; }
+        public bool IsOwner { get; set; }
+        public bool IsTenant { get; set; }
+        public bool IsLoggedIn => Id != null;
 
         // Peut-il ajouter des logements ?
         public bool CanAddProperty => IsAdmin || IsOwner;
 
-        // Lit la session du navigateur
-        public static CurrentUser FromSession(ISession session)
+        public static CurrentUser From(ClaimsPrincipal principal)
         {
-            var user = new CurrentUser();
-            user.Role = session.GetString("Role");
-            user.UserId = session.GetInt32("UserId") ?? 0;
-            user.Name = session.GetString("UserName") ?? "";
-
-            return user;
+            return new CurrentUser
+            {
+                Id = principal.FindFirstValue(ClaimTypes.NameIdentifier),
+                IsAdmin = principal.IsInRole(RoleAdmin),
+                IsOwner = principal.IsInRole(RoleOwner),
+                IsTenant = principal.IsInRole(RoleTenant)
+            };
         }
 
         // Peut-il modifier ou supprimer ce logement ? (administrateur, ou propriétaire du logement)
         public bool CanManage(Property property)
         {
-            if (IsAdmin)
-            {
-                return true;
-            }
-
-            return IsOwner && property.OwnerId == UserId;
+            return IsAdmin || (IsOwner && property.OwnerId == Id);
         }
     }
 }

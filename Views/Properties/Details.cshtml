@@ -64,6 +64,11 @@
 
             <div class="d-flex flex-wrap gap-2">
                 <a asp-action="Index" class="btn btn-outline-secondary">Retour aux logements</a>
+                @if (me.IsTenant && Model.OwnerId != null && Model.Status != PropertyStatus.Unavailable)
+                {
+                    <a class="btn btn-primary" asp-controller="Reservations" asp-action="Create" asp-route-propertyId="@Model.Id">Réserver</a>
+                }
+                <a class="btn btn-outline-secondary" asp-controller="Reviews" asp-action="Details" asp-route-id="@Model.Id">Avis</a>
                 @if (me.CanManage(Model))
                 {
                     <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Modifier</a>

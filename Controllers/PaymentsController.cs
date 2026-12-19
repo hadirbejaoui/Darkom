@@ -1,9 +1,11 @@
 using Darna.Models;
 using Darna.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Darna.Controllers
 {
+    [Authorize(Roles = CurrentUser.RoleAdmin)]
     public class PaymentsController : Controller
     {
         private readonly PaymentService _service;

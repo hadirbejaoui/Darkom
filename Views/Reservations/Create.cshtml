@@ -1,0 +1,90 @@
+@model CreateReservationViewModel
+@{
+    ViewData["Title"] = "Demande de réservation";
+    var rentJs = Model.MonthlyRent.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="mb-1">Demande de réservation</h4>
+                <p class="text-muted">@Model.PropertyTitle - @Model.PropertyCity</p>
+
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <input type="hidden" asp-for="PropertyId" />
+
+                    <div class="mb-3">
+                        <label asp-for="StartDate" class="form-label"></label>
+                        <input asp-for="StartDate" class="form-control" />
+                        <span asp-validation-for="StartDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DurationMonths" class="form-label"></label>
+                        <input asp-for="DurationMonths" class="form-control" min="1" max="36" />
+                        <span asp-validation-for="DurationMonths" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Message" class="form-label"></label>
+                        <textarea asp-for="Message" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Message" class="text-danger"></span>
+                    </div>
+
+                    <div id="availability" class="mb-3 fw-semibold"></div>
+
+                    <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+                    <a class="btn btn-link" asp-controller="Properties" asp-action="Index">Annuler</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Récapitulatif</h5>
+                <table class="table table-sm mb-0">
+                    <tr><td>Loyer mensuel</td><td class="text-end">@Model.MonthlyRent.ToString("N2") DT</td></tr>
+                    <tr><td>Dépôt de garantie</td><td class="text-end">@Model.Deposit.ToString("N2") DT</td></tr>
+                    <tr><td>Total des loyers</td><td class="text-end fw-bold" id="total">-</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const rent = @rentJs;
+        const propertyId = @Model.PropertyId;
+        const startEl = document.getElementById('StartDate');
+        const monthsEl = document.getElementById('DurationMonths');
+        const totalEl = document.getElementById('total');
+        const availEl = document.getElementById('availability');
+
+        async function refresh() {
+            const m = parseInt(monthsEl.value) || 0;
+            totalEl.textContent = m > 0 ? (rent * m).toFixed(2) + ' DT' : '-';
+
+            if (!startEl.value || m < 1 || m > 36) { availEl.textContent = ''; return; }
+
+            try {
+                const url = `/Reservations/CheckAvailability?propertyId=${propertyId}&startDate=${startEl.value}&months=${m}`;
+                const res = await fetch(url);
+                if (!res.ok) return;
+                const data = await res.json();
+                availEl.className = 'mb-3 fw-semibold ' + (data.available ? 'text-success' : 'text-danger');
+                availEl.textContent = data.available
+                    ? 'Disponible sur cette période.'
+                    : 'Ce logement est déjà réservé sur cette période.';
+            } catch (e) { /* ignoré */ }
+        }
+
+        startEl.addEventListener('change', refresh);
+        monthsEl.addEventListener('input', refresh);
+        refresh();
+    </script>
+}

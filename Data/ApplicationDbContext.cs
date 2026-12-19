@@ -1,9 +1,5 @@
-<<<<<<< HEAD
-﻿using Darna.Models;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-=======
 using Darna.Models;
->>>>>>> feature/properties-search
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Darna.Data
@@ -13,60 +9,30 @@ namespace Darna.Data
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options) { }
 
-        public DbSet<Report> Reports { get; set; }
-        public DbSet<Property> Properties { get; set; }   // créé par la Personne 2
-        // Les autres DbSet (Reservations, Payments...) seront ajoutés par les autres membres
-
-        // ----- Personne 5 : avis, messagerie, notifications -----
-        public DbSet<Review> Reviews { get; set; }
-        public DbSet<Message> Messages { get; set; }
-        public DbSet<Notification> Notifications { get; set; }
-
-        protected override void OnModelCreating(ModelBuilder builder)
-        {
-            base.OnModelCreating(builder);   // OBLIGATOIRE avec Identity
-
-            // Un message a 2 liens vers la table des utilisateurs (expéditeur + destinataire).
-            // SQL Server refuse 2 suppressions en cascade vers la même table : on met Restrict.
-            builder.Entity<Message>()
-                .HasOne(m => m.Sender).WithMany()
-                .HasForeignKey(m => m.SenderId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.Entity<Message>()
-                .HasOne(m => m.Receiver).WithMany()
-                .HasForeignKey(m => m.ReceiverId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            // Si un utilisateur est supprimé, ses avis et notifications le sont aussi
-            builder.Entity<Review>()
-                .HasOne(r => r.Author).WithMany()
-                .HasForeignKey(r => r.AuthorId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            builder.Entity<Review>()
-                .HasOne(r => r.Property).WithMany()
-                .HasForeignKey(r => r.PropertyId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            builder.Entity<Notification>()
-                .HasOne(n => n.User).WithMany()
-                .HasForeignKey(n => n.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
-        }
-
+        // ----- Logements et paiements -----
         public DbSet<Tenant> Tenants => Set<Tenant>();
         public DbSet<Property> Properties => Set<Property>();
         public DbSet<Contract> Contracts => Set<Contract>();
         public DbSet<Payment> Payments => Set<Payment>();
-        public DbSet<Owner> Owners => Set<Owner>();
         public DbSet<PropertyType> PropertyTypes => Set<PropertyType>();
         public DbSet<Feature> Features => Set<Feature>();
         public DbSet<PropertyImage> PropertyImages => Set<PropertyImage>();
         public DbSet<Favorite> Favorites => Set<Favorite>();
 
+        // ----- Administration, avis, messagerie, notifications -----
+        public DbSet<Report> Reports => Set<Report>();
+        public DbSet<Review> Reviews => Set<Review>();
+        public DbSet<Message> Messages => Set<Message>();
+        public DbSet<Notification> Notifications => Set<Notification>();
+
+        // ----- Réservations -----
+        public DbSet<Reservation> Reservations => Set<Reservation>();
+        public DbSet<RentalContract> RentalContracts => Set<RentalContract>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);   // OBLIGATOIRE avec Identity
+
             // Montants en dinars : 3 chiffres après la virgule
             modelBuilder.Entity<Contract>().Property(c => c.MonthlyRent).HasPrecision(10, 3);
             modelBuilder.Entity<Contract>().Property(c => c.DepositAmount).HasPrecision(10, 3);
@@ -123,6 +89,72 @@ namespace Darna.Data
                 new Feature { Id = 9, Name = "Meublé" },
                 new Feature { Id = 10, Name = "Jardin" },
                 new Feature { Id = 11, Name = "Piscine" });
+
+            modelBuilder.Entity<Property>().Property(p => p.Deposit).HasPrecision(10, 3);
+            // Un compte locataire correspond à une seule fiche locataire
+            modelBuilder.Entity<Tenant>().HasIndex(t => t.UserId).IsUnique();
+
+            // Un message a 2 liens vers la table des utilisateurs (expéditeur + destinataire).
+            // SQL Server refuse 2 suppressions en cascade vers la même table : on met Restrict.
+            modelBuilder.Entity<Message>()
+                .HasOne(m => m.Sender).WithMany()
+                .HasForeignKey(m => m.SenderId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Message>()
+                .HasOne(m => m.Receiver).WithMany()
+                .HasForeignKey(m => m.ReceiverId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Si un utilisateur est supprimé, ses avis et notifications le sont aussi
+            modelBuilder.Entity<Review>()
+                .HasOne(r => r.Author).WithMany()
+                .HasForeignKey(r => r.AuthorId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Review>()
+                .HasOne(r => r.Property).WithMany()
+                .HasForeignKey(r => r.PropertyId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Notification>()
+                .HasOne(n => n.User).WithMany()
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ---- Personne 3 : Reservations & Contracts ----
+            modelBuilder.Entity<Reservation>(e =>
+            {
+                e.Property(r => r.MonthlyRent).HasPrecision(18, 2);
+                e.Property(r => r.Deposit).HasPrecision(18, 2);
+                e.Property(r => r.TotalAmount).HasPrecision(18, 2);
+                e.Property(r => r.Message).HasMaxLength(1000);
+                e.Property(r => r.ResponseReason).HasMaxLength(500);
+
+                e.HasOne(r => r.Property).WithMany(p => p.Reservations)
+                    .HasForeignKey(r => r.PropertyId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                e.HasOne(r => r.Tenant).WithMany()
+                    .HasForeignKey(r => r.TenantId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                e.HasIndex(r => new { r.PropertyId, r.StartDate, r.EndDate });
+            });
+
+            modelBuilder.Entity<RentalContract>(e =>
+            {
+                e.Property(c => c.MonthlyRent).HasPrecision(18, 2);
+                e.Property(c => c.Deposit).HasPrecision(18, 2);
+                e.Property(c => c.ContractNumber).HasMaxLength(40);
+
+                e.HasOne(c => c.Reservation).WithOne(r => r.Contract)
+                    .HasForeignKey<RentalContract>(c => c.ReservationId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                e.HasIndex(c => c.ReservationId).IsUnique();
+                e.HasIndex(c => c.ContractNumber).IsUnique();
+            });
         }
     }
 }

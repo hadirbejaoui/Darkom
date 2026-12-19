@@ -33,6 +33,10 @@ namespace Darna.Models
         [Display(Name = "Loyer mensuel (DT)")]
         public decimal? MonthlyRent { get; set; }
 
+        [Range(0, 1000000, ErrorMessage = "Le dépôt de garantie ne peut pas être négatif.")]
+        [Display(Name = "Dépôt de garantie (DT)")]
+        public decimal Deposit { get; set; }
+
         [Required(ErrorMessage = "La surface est obligatoire.")]
         [Range(1, 100000, ErrorMessage = "La surface doit être supérieure à 0.")]
         [Display(Name = "Surface (m²)")]
@@ -63,7 +67,7 @@ namespace Darna.Models
 
         // Propriétaire (choisi seulement par l'administrateur)
         [Display(Name = "Propriétaire")]
-        public int? OwnerId { get; set; }
+        public string? OwnerId { get; set; }
 
         // Caractéristiques cochées
         public List<int>? FeatureIds { get; set; }

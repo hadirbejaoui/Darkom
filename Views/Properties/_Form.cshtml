@@ -7,7 +7,7 @@
     int id = ViewBag.Id;
     var types = (List<PropertyType>)ViewBag.Types;
     var features = (List<Feature>)ViewBag.Features;
-    var owners = (List<Owner>)ViewBag.Owners;
+    var owners = (List<ApplicationUser>)ViewBag.Owners;
     var me = (CurrentUser)ViewBag.Me;
     var statuses = new[] { PropertyStatus.Available, PropertyStatus.Rented, PropertyStatus.Unavailable };
 }
@@ -97,6 +97,11 @@
     <div class="card card-body form-card mb-3">
         <h2 class="h6">4. Prix et surface</h2>
         <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Deposit" class="form-label"></label>
+                <input asp-for="Deposit" class="form-control" />
+                <span asp-validation-for="Deposit" class="text-danger"></span>
+            </div>
             <div class="col-md-4">
                 <label asp-for="MonthlyRent" class="form-label"></label>
                 <input asp-for="MonthlyRent" type="number" step="0.001" min="0.001" class="form-control" />

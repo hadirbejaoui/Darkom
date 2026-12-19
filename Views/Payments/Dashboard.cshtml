@@ -4,25 +4,25 @@
 }
 <div class="row g-3 mb-4">
     <div class="col-md-6 col-xl-3">
-        <div class="card stat-card">
+        <div class="card pay-card">
             <span>Loyers encaissés</span>
             <strong>@Model.TotalRent.ToString("0.###") DT</strong>
         </div>
     </div>
     <div class="col-md-6 col-xl-3">
-        <div class="card stat-card">
+        <div class="card pay-card">
             <span>Total des cautions</span>
             <strong>@Model.TotalDeposit.ToString("0.###") DT</strong>
         </div>
     </div>
     <div class="col-md-6 col-xl-3">
-        <div class="card stat-card">
+        <div class="card pay-card">
             <span>Paiements effectués</span>
             <strong>@Model.PaymentCount</strong>
         </div>
     </div>
     <div class="col-md-6 col-xl-3">
-        <a asp-action="Late" class="card stat-card stat-late">
+        <a asp-action="Late" class="card pay-card stat-late">
             <span>Loyers en retard</span>
             <strong>@Model.LateCount</strong>
         </a>

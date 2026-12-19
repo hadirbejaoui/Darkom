@@ -18,9 +18,15 @@ namespace Darna.Controllers
         }
 
         // Exécuté avant chaque action : on lit l'utilisateur et on bloque les pages réservées
-        public override void OnActionExecuting(ActionExecutingContext context)
+        public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
-            Me = CurrentUser.FromSession(HttpContext.Session);
+            Me = CurrentUser.From(User);
+
+            if (Me.IsTenant)
+            {
+                Me.TenantId = await _service.GetTenantId(Me.Id!);
+            }
+
             ViewBag.Me = Me;
 
             // Le catalogue et les détails sont publics, le reste demande d'être connecté
@@ -29,11 +35,11 @@ namespace Darna.Controllers
 
             if (!isPublic && !Me.IsLoggedIn)
             {
-                context.Result = RedirectToAction("Login", "Account");
+                context.Result = Challenge();
                 return;
             }
 
-            base.OnActionExecuting(context);
+            await next();
         }
 
         // ---------- Consultation ----------
@@ -289,6 +295,7 @@ namespace Darna.Controllers
                 City = property.City,
                 PropertyTypeId = property.PropertyTypeId,
                 MonthlyRent = property.MonthlyRent,
+                Deposit = property.Deposit,
                 Surface = property.Surface,
                 Bedrooms = property.Bedrooms,
                 Bathrooms = property.Bathrooms,

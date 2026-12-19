@@ -33,8 +33,20 @@ namespace Darna.Models
         public string Status { get; set; } = PropertyStatus.Available;
 
         // Propriétaire du logement
-        public int? OwnerId { get; set; }
-        public Owner? Owner { get; set; }
+        public string? OwnerId { get; set; }
+        public ApplicationUser? Owner { get; set; }
+
+        // Dépôt de garantie demandé à la réservation
+        public decimal Deposit { get; set; }
+
+        // Modération par l'administrateur : Pending, Approved ou Rejected
+        public string ModerationStatus { get; set; } = "Pending";
+
+        public List<Reservation> Reservations { get; set; } = new();
+
+        // Autre nom du titre, utilisé par les avis et les réservations
+        [NotMapped]
+        public string Title => Name;
 
         // Suppression logique : le logement reste en base mais n'est plus affiché
         public bool IsDeleted { get; set; }

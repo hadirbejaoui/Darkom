@@ -57,9 +57,33 @@ namespace Darna.Services
             return await _context.Features.OrderBy(f => f.Id).ToListAsync();
         }
 
-        public async Task<List<Owner>> GetOwners()
+        // Les comptes qui ont le rôle propriétaire
+        public async Task<List<ApplicationUser>> GetOwners()
         {
-            return await _context.Owners.OrderBy(o => o.FullName).ToListAsync();
+            var query = from user in _context.Users
+                        join userRole in _context.UserRoles on user.Id equals userRole.UserId
+                        join role in _context.Roles on userRole.RoleId equals role.Id
+                        where role.Name == CurrentUser.RoleOwner
+                        orderby user.FullName
+                        select user;
+
+            return await query.ToListAsync();
+        }
+
+        // Fiche locataire d'un compte (créée à la première visite)
+        public async Task<int> GetTenantId(string userId)
+        {
+            var tenant = await _context.Tenants.FirstOrDefaultAsync(t => t.UserId == userId);
+
+            if (tenant == null)
+            {
+                var user = await _context.Users.FindAsync(userId);
+                tenant = new Tenant { UserId = userId, FullName = user?.FullName ?? "" };
+                _context.Tenants.Add(tenant);
+                await _context.SaveChangesAsync();
+            }
+
+            return tenant.Id;
         }
 
         // Les villes qui existent dans la base (pour le filtre)
@@ -264,11 +288,11 @@ namespace Darna.Services
             // Un propriétaire ajoute toujours à son nom ; l'admin choisit
             if (user.IsOwner)
             {
-                property.OwnerId = user.UserId;
+                property.OwnerId = user.Id;
             }
             else
             {
-                property.OwnerId = form.OwnerId;
+                property.OwnerId = string.IsNullOrEmpty(form.OwnerId) ? null : form.OwnerId;
             }
 
             _context.Properties.Add(property);
@@ -307,7 +331,7 @@ namespace Darna.Services
             // Seul l'administrateur peut changer le propriétaire
             if (user.IsAdmin)
             {
-                property.OwnerId = form.OwnerId;
+                property.OwnerId = string.IsNullOrEmpty(form.OwnerId) ? null : form.OwnerId;
             }
 
             await _context.SaveChangesAsync();
@@ -332,7 +356,7 @@ namespace Darna.Services
                 return "Statut incorrect.";
             }
 
-            if (form.OwnerId != null && await _context.Owners.FindAsync(form.OwnerId) == null)
+            if (!string.IsNullOrEmpty(form.OwnerId) && await _context.Users.FindAsync(form.OwnerId) == null)
             {
                 return "Ce propriétaire n'existe pas.";
             }
@@ -369,6 +393,7 @@ namespace Darna.Services
             property.City = form.City.Trim();
             property.PropertyTypeId = form.PropertyTypeId;
             property.MonthlyRent = form.MonthlyRent!.Value;
+            property.Deposit = form.Deposit;
             property.Surface = form.Surface!.Value;
             property.Bedrooms = form.Bedrooms!.Value;
             property.Bathrooms = form.Bathrooms!.Value;
@@ -414,6 +439,12 @@ namespace Darna.Services
             if (await _context.Contracts.AnyAsync(c => c.PropertyId == id))
             {
                 return "Ce logement a des contrats de location : il ne peut pas être supprimé.";
+            }
+
+            if (await _context.Reservations.AnyAsync(r => r.PropertyId == id
+                && (r.Status == ReservationStatus.Pending || r.Status == ReservationStatus.Accepted)))
+            {
+                return "Ce logement a des réservations en cours : il ne peut pas être supprimé.";
             }
 
             property.IsDeleted = true;
@@ -570,7 +601,7 @@ namespace Darna.Services
                 return ids;
             }
 
-            var favorites = await _context.Favorites.Where(f => f.TenantId == user.UserId).ToListAsync();
+            var favorites = await _context.Favorites.Where(f => f.TenantId == user.TenantId).ToListAsync();
 
             foreach (var favorite in favorites)
             {
@@ -620,7 +651,7 @@ namespace Darna.Services
                 return "Ce logement est déjà dans vos favoris.";
             }
 
-            var favorite = new Favorite { TenantId = user.UserId, PropertyId = propertyId };
+            var favorite = new Favorite { TenantId = user.TenantId, PropertyId = propertyId };
             _context.Favorites.Add(favorite);
             await _context.SaveChangesAsync();
 
@@ -635,7 +666,7 @@ namespace Darna.Services
             }
 
             var favorite = await _context.Favorites
-                .FirstOrDefaultAsync(f => f.TenantId == user.UserId && f.PropertyId == propertyId);
+                .FirstOrDefaultAsync(f => f.TenantId == user.TenantId && f.PropertyId == propertyId);
 
             if (favorite == null)
             {
