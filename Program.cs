@@ -1,17 +1,44 @@
+<<<<<<< HEAD
 ﻿using Darna.Data;
 using Darna.Models;
 using Darna.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+=======
+using System.Globalization;
+using Darna.Data;
+using Darna.Services;
+>>>>>>> feature/properties-search
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+<<<<<<< HEAD
 // Protection anti-CSRF sur tous les formulaires POST
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
 // Base de données
+=======
+// Dates en français, mais point comme séparateur décimal (comme les champs "number" du navigateur)
+var culture = new CultureInfo("fr-FR");
+culture.NumberFormat.NumberDecimalSeparator = ".";
+CultureInfo.DefaultThreadCurrentCulture = culture;
+CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+// Licence gratuite de la bibliothèque PDF (étudiants et petites structures)
+QuestPDF.Settings.License = LicenseType.Community;
+
+// Add services to the container.
+builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<PropertyService>();
+builder.Services.AddScoped<ImageService>();
+
+// Session : sert à mémoriser l'utilisateur connecté
+builder.Services.AddSession();
+>>>>>>> feature/properties-search
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -53,7 +80,15 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+<<<<<<< HEAD
 app.UseAuthentication();   // AVANT UseAuthorization
+=======
+app.UseSession();
+
+// Nécessaire pour afficher les images envoyées pendant que l'application tourne
+app.UseStaticFiles();
+
+>>>>>>> feature/properties-search
 app.UseAuthorization();
 app.MapStaticAssets();
 

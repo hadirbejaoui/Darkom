@@ -1,0 +1,33 @@
+@model PaymentFilter
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2">
+        <div class="col-md-6 col-xl-4">
+            <input name="Search" value="@Model.Search" class="form-control" placeholder="Nom du locataire" aria-label="Nom du locataire" />
+        </div>
+        <div class="col-md-6 col-xl-2">
+            <input type="month" name="Month" value="@Model.Month" class="form-control" aria-label="Mois concerné" />
+        </div>
+        <div class="col-md-6 col-xl-2">
+            <select name="Type" class="form-select" aria-label="Type">
+                <option value="">Tous les types</option>
+                @foreach (var type in Enum.GetValues<PaymentType>())
+                {
+                    <option value="@type" selected="@(Model.Type == type)">@type</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6 col-xl-2">
+            <select name="Status" class="form-select" aria-label="Statut">
+                <option value="">Tous les statuts</option>
+                @foreach (var status in new[] { PaymentStatus.Paid, PaymentStatus.Partial, PaymentStatus.Late })
+                {
+                    <option value="@status" selected="@(Model.Status == status)">@status</option>
+                }
+            </select>
+        </div>
+        <div class="col-xl-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+            <a asp-action="@ViewContext.RouteData.Values["action"]" class="btn btn-outline-secondary">Effacer</a>
+        </div>
+    </div>
+</form>

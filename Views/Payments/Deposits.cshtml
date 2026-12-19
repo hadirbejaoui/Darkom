@@ -1,0 +1,44 @@
+@model List<DepositRow>
+@{
+    ViewData["Title"] = "Cautions";
+}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Locataire</th>
+                    <th>Logement</th>
+                    <th>Montant de la caution</th>
+                    <th>Montant payé</th>
+                    <th>Statut</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var deposit in Model)
+                {
+                    <tr>
+                        <td>@deposit.Contract.Tenant.FullName</td>
+                        <td>@deposit.Contract.Property.Name</td>
+                        <td>@deposit.Contract.DepositAmount.ToString("0.###") DT</td>
+                        <td>@deposit.PaidAmount.ToString("0.###") DT</td>
+                        <td><partial name="_Status" model="deposit.Status" /></td>
+                        <td>
+                            @if (deposit.Status != PaymentStatus.Paid)
+                            {
+                                <a asp-action="Create" asp-route-tenantId="@deposit.Contract.TenantId"
+                                   asp-route-propertyId="@deposit.Contract.PropertyId"
+                                   asp-route-type="Caution" class="btn btn-sm btn-primary">Enregistrer la caution</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Aucun contrat enregistré.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

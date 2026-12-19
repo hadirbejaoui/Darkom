@@ -1,0 +1,22 @@
+@model PaymentRow
+@{
+    var payment = Model.Payment;
+}
+<dl class="row">
+    <dt class="col-sm-4">Numéro du reçu</dt>
+    <dd class="col-sm-8">@Model.ReceiptNumber</dd>
+    <dt class="col-sm-4">Locataire</dt>
+    <dd class="col-sm-8">@payment.Contract.Tenant.FullName</dd>
+    <dt class="col-sm-4">Logement</dt>
+    <dd class="col-sm-8">@payment.Contract.Property.Name</dd>
+    <dt class="col-sm-4">Type</dt>
+    <dd class="col-sm-8">@payment.Type</dd>
+    <dt class="col-sm-4">Montant</dt>
+    <dd class="col-sm-8">@payment.Amount.ToString("0.###") DT</dd>
+    <dt class="col-sm-4">Date du paiement</dt>
+    <dd class="col-sm-8">@payment.PaymentDate.ToString("dd/MM/yyyy")</dd>
+    <dt class="col-sm-4">Mois concerné</dt>
+    <dd class="col-sm-8">@(payment.Month?.ToString("MMMM yyyy") ?? "—")</dd>
+    <dt class="col-sm-4">Statut</dt>
+    <dd class="col-sm-8"><partial name="_Status" model="Model.Status" /></dd>
+</dl>

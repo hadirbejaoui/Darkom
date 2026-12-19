@@ -1,0 +1,9 @@
+@model List<PaymentRow>
+@{
+    ViewData["Title"] = "Liste des paiements";
+}
+<div class="mb-3 text-end">
+    <a asp-action="Create" class="btn btn-primary">+ Ajouter un paiement</a>
+</div>
+<partial name="_Filter" model="(PaymentFilter)ViewBag.Filter" />
+<partial name="_Table" model="Model" view-data='new ViewDataDictionary(ViewData) { { "ShowActions", true } }' />

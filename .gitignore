@@ -7,3 +7,5 @@ BuildHost-netcore/
 *.suo
 
 appsettings.Development.json
+# Images envoyées par les utilisateurs
+wwwroot/uploads/

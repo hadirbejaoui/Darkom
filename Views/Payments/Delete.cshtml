@@ -1,0 +1,12 @@
+@model PaymentRow
+@{
+    ViewData["Title"] = "Supprimer un paiement";
+}
+<div class="card card-body form-card">
+    <div class="alert alert-danger">Voulez-vous vraiment supprimer ce paiement ? Cette action est définitive.</div>
+    <partial name="_Info" model="Model" />
+    <form method="post" asp-action="Delete" asp-route-id="@Model.Payment.Id">
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+    </form>
+</div>

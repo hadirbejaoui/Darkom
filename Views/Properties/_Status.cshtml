@@ -1,0 +1,16 @@
+@using Darna.Models
+@model string
+@{
+    // Vert : disponible, bleu : louée, gris : indisponible
+    var color = "bg-success";
+
+    if (Model == PropertyStatus.Rented)
+    {
+        color = "bg-primary";
+    }
+    else if (Model == PropertyStatus.Unavailable)
+    {
+        color = "bg-secondary";
+    }
+}
+<span class="badge @color">@Model</span>

@@ -1,0 +1,14 @@
+@model string
+@{
+    var color = "bg-warning text-dark";
+
+    if (Model == PaymentStatus.Paid)
+    {
+        color = "bg-success";
+    }
+    else if (Model == PaymentStatus.Late || Model == PaymentStatus.Unpaid)
+    {
+        color = "bg-danger";
+    }
+}
+<span class="badge @color">@Model</span>

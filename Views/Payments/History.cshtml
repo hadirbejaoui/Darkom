@@ -1,0 +1,6 @@
+@model List<PaymentRow>
+@{
+    ViewData["Title"] = "Historique des paiements";
+}
+<partial name="_Filter" model="(PaymentFilter)ViewBag.Filter" />
+<partial name="_Table" model="Model" />

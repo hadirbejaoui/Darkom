@@ -1,0 +1,18 @@
+@using Darna.Models
+@using Darna.Services
+@model Property
+@{
+    // Cœur plein = déjà en favori, cœur vide = pas encore (visible seulement pour un locataire)
+    var me = (CurrentUser)ViewBag.Me;
+    var favoriteIds = (List<int>)ViewBag.FavoriteIds;
+    var isFavorite = favoriteIds.Contains(Model.Id);
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+@if (me.IsTenant)
+{
+    <form method="post" asp-controller="Properties" asp-action="@(isFavorite ? "RemoveFavorite" : "AddFavorite")" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+        <button type="submit" class="heart @(isFavorite ? "heart-on" : "")"
+                title="@(isFavorite ? "Retirer des favoris" : "Ajouter aux favoris")"
+                aria-label="@(isFavorite ? "Retirer des favoris" : "Ajouter aux favoris")">@(isFavorite ? "♥" : "♡")</button>
+    </form>
+}

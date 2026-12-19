@@ -1,0 +1,11 @@
+@using Darna.Models
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model PropertyForm
+@{
+    ViewData["Title"] = "Ajouter un logement";
+}
+<partial name="_Form" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

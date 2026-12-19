@@ -1,0 +1,45 @@
+@model List<LateRent>
+@{
+    ViewData["Title"] = "Paiements en retard";
+}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Locataire</th>
+                    <th>Logement</th>
+                    <th>Mois</th>
+                    <th>Montant attendu</th>
+                    <th>Déjà payé</th>
+                    <th>Date limite</th>
+                    <th>Retard</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var late in Model)
+                {
+                    <tr class="table-danger">
+                        <td>@late.Contract.Tenant.FullName</td>
+                        <td>@late.Contract.Property.Name</td>
+                        <td>@late.Month.ToString("MMMM yyyy")</td>
+                        <td class="text-nowrap">@late.Contract.MonthlyRent.ToString("0.###") DT</td>
+                        <td class="text-nowrap">@late.PaidAmount.ToString("0.###") DT</td>
+                        <td>@late.DueDate.ToString("dd/MM/yyyy")</td>
+                        <td class="text-danger fw-bold">@late.DaysLate jour(s)</td>
+                        <td>
+                            <a asp-action="Create" asp-route-tenantId="@late.Contract.TenantId"
+                               asp-route-propertyId="@late.Contract.PropertyId" asp-route-type="Loyer"
+                               asp-route-month="@late.Month.ToString("yyyy-MM")" class="btn btn-sm btn-danger">Encaisser</a>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Aucun loyer en retard.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

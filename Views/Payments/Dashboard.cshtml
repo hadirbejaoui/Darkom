@@ -1,0 +1,33 @@
+@model Dashboard
+@{
+    ViewData["Title"] = "Tableau de bord des paiements";
+}
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <span>Loyers encaissés</span>
+            <strong>@Model.TotalRent.ToString("0.###") DT</strong>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <span>Total des cautions</span>
+            <strong>@Model.TotalDeposit.ToString("0.###") DT</strong>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card stat-card">
+            <span>Paiements effectués</span>
+            <strong>@Model.PaymentCount</strong>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a asp-action="Late" class="card stat-card stat-late">
+            <span>Loyers en retard</span>
+            <strong>@Model.LateCount</strong>
+        </a>
+    </div>
+</div>
+
+<h2 class="h5">Derniers paiements</h2>
+<partial name="_Table" model="Model.LastPayments" />

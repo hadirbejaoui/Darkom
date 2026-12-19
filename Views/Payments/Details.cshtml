@@ -1,0 +1,12 @@
+@model PaymentRow
+@{
+    ViewData["Title"] = "Détails du paiement";
+}
+<div class="card card-body form-card">
+    <partial name="_Info" model="Model" />
+    <div>
+        <a asp-action="Receipt" asp-route-id="@Model.Payment.Id" class="btn btn-primary">Télécharger le reçu PDF</a>
+        <a asp-action="Edit" asp-route-id="@Model.Payment.Id" class="btn btn-outline-secondary">Modifier</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Retour à la liste</a>
+    </div>
+</div>

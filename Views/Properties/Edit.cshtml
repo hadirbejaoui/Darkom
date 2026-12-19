@@ -1,0 +1,55 @@
+@using Darna.Models
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model PropertyForm
+@{
+    ViewData["Title"] = "Modifier le logement";
+    int id = ViewBag.Id;
+    var property = ViewBag.Property as Property;
+}
+<partial name="_Form" model="Model" />
+
+@* Gestion des images déjà enregistrées : chaque bouton est un petit formulaire à part *@
+@if (property != null)
+{
+    <div class="card card-body form-card mt-3">
+        <h2 class="h6">Images du logement</h2>
+        @if (property.Images.Count == 0)
+        {
+            <p class="text-muted mb-0">Aucune image. Ajoutez-en avec le formulaire ci-dessus.</p>
+        }
+        <div class="row g-3">
+            @foreach (var image in property.Images)
+            {
+                <div class="col-md-6">
+                    <div class="border rounded p-2">
+                        <img src="@image.FilePath" alt="Image du logement" class="thumb-big mb-2" />
+                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                            @if (image.IsMain)
+                            {
+                                <span class="badge bg-primary">Image principale</span>
+                            }
+                            else
+                            {
+                                <form method="post" asp-action="SetMainImage" asp-route-id="@id" asp-route-imageId="@image.Id">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Choisir comme principale</button>
+                                </form>
+                            }
+                            <form method="post" asp-action="DeleteImage" asp-route-id="@id" asp-route-imageId="@image.Id"
+                                  onsubmit="return confirm('Supprimer cette image ?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        </div>
+                        <form method="post" enctype="multipart/form-data" asp-action="ReplaceImage" asp-route-id="@id" asp-route-imageId="@image.Id" class="d-flex gap-1 mt-2">
+                            <input type="file" name="file" accept=".jpg,.jpeg,.png" class="form-control form-control-sm" required />
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Remplacer</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

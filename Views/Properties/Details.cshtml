@@ -1,0 +1,75 @@
+@using Darna.Models
+@using Darna.Services
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model Property
+@{
+    ViewData["Title"] = Model.Name;
+    var me = (CurrentUser)ViewBag.Me;
+}
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card card-body">
+            @if (Model.Images.Count == 0)
+            {
+                <div class="no-image detail-photo">Pas d'image</div>
+            }
+            else
+            {
+                <img src="@Model.MainImagePath" alt="@Model.Name" class="detail-photo mb-2" />
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var image in Model.Images)
+                    {
+                        <a href="@image.FilePath" target="_blank"><img src="@image.FilePath" alt="Image du logement" class="thumb" /></a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <partial name="_Status" model="Model.Status" />
+                <partial name="_Heart" model="Model" />
+            </div>
+            <div class="property-price mb-3">@Model.MonthlyRent.ToString("0.###") DT / mois</div>
+            <dl class="row mb-0">
+                <dt class="col-5">Type de bien</dt><dd class="col-7">@(Model.PropertyType?.Name ?? "—")</dd>
+                <dt class="col-5">Adresse</dt><dd class="col-7">@(Model.Address ?? "—")</dd>
+                <dt class="col-5">Ville</dt><dd class="col-7">@Model.City</dd>
+                <dt class="col-5">Surface</dt><dd class="col-7">@Model.Surface m²</dd>
+                <dt class="col-5">Chambres</dt><dd class="col-7">@Model.Bedrooms</dd>
+                <dt class="col-5">Salles de bain</dt><dd class="col-7">@Model.Bathrooms</dd>
+                <dt class="col-5">Personnes</dt><dd class="col-7">@Model.Capacity</dd>
+                <dt class="col-5">Étage</dt><dd class="col-7">@(Model.Floor?.ToString() ?? "—")</dd>
+                <dt class="col-5">Propriétaire</dt><dd class="col-7">@(Model.Owner?.FullName ?? "—")</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card card-body">
+            <h2 class="h6">Description</h2>
+            <p>@(string.IsNullOrWhiteSpace(Model.Description) ? "Aucune description." : Model.Description)</p>
+
+            <h2 class="h6">Caractéristiques</h2>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                @foreach (var feature in Model.Features)
+                {
+                    <span class="badge bg-light text-dark border">@feature.Name</span>
+                }
+                @if (Model.Features.Count == 0)
+                {
+                    <span class="text-muted">Aucune caractéristique indiquée.</span>
+                }
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">Retour aux logements</a>
+                @if (me.CanManage(Model))
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Modifier</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Supprimer</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

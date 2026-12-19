@@ -1,0 +1,56 @@
+@model List<PaymentRow>
+@{
+    // La page Historique n'a pas la colonne Actions
+    var showActions = ViewData["ShowActions"] as bool? ?? false;
+}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Locataire</th>
+                    <th>Logement</th>
+                    <th>Type</th>
+                    <th>Montant</th>
+                    <th>Date</th>
+                    <th>Mois concerné</th>
+                    <th>Statut</th>
+                    @if (showActions)
+                    {
+                        <th>Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    var payment = row.Payment;
+                    <tr>
+                        <td>@payment.Contract.Tenant.FullName</td>
+                        <td>@payment.Contract.Property.Name</td>
+                        <td>@payment.Type</td>
+                        <td class="text-nowrap">@payment.Amount.ToString("0.###") DT</td>
+                        <td>@payment.PaymentDate.ToString("dd/MM/yyyy")</td>
+                        <td>@(payment.Month?.ToString("MMMM yyyy") ?? "—")</td>
+                        <td><partial name="_Status" model="row.Status" /></td>
+                        @if (showActions)
+                        {
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <a asp-action="Details" asp-route-id="@payment.Id" class="btn btn-sm btn-outline-primary">Détails</a>
+                                    <a asp-action="Edit" asp-route-id="@payment.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                                    <a asp-action="Receipt" asp-route-id="@payment.Id" class="btn btn-sm btn-outline-dark" title="Télécharger le reçu PDF">Reçu PDF</a>
+                                    <a asp-action="Delete" asp-route-id="@payment.Id" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Aucun paiement trouvé.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

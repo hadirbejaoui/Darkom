@@ -1,0 +1,102 @@
+@using Darna.Models
+@using Darna.Services
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model List<Property>
+@{
+    ViewData["Title"] = "Logements";
+    var filter = (PropertyFilter)ViewBag.Filter;
+    var types = (List<PropertyType>)ViewBag.Types;
+    var features = (List<Feature>)ViewBag.Features;
+    var cities = (List<string>)ViewBag.Cities;
+    var me = (CurrentUser)ViewBag.Me;
+}
+@if (me.CanAddProperty)
+{
+    <div class="mb-3 text-end">
+        <a asp-action="Create" class="btn btn-primary">+ Ajouter un logement</a>
+    </div>
+}
+
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2">
+        <div class="col-md-6 col-xl-4">
+            <input name="Search" value="@filter.Search" class="form-control" placeholder="Rechercher : titre, ville, adresse" aria-label="Recherche" />
+        </div>
+        <div class="col-md-6 col-xl-2">
+            <select name="TypeId" class="form-select" aria-label="Type de bien">
+                <option value="">Tous les types</option>
+                @foreach (var type in types)
+                {
+                    <option value="@type.Id" selected="@(filter.TypeId == type.Id)">@type.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6 col-xl-2">
+            <select name="City" class="form-select" aria-label="Ville">
+                <option value="">Toutes les villes</option>
+                @foreach (var city in cities)
+                {
+                    <option value="@city" selected="@(filter.City == city)">@city</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6 col-xl-2">
+            <select name="Sort" class="form-select" aria-label="Tri">
+                <option value="recent" selected="@(filter.Sort == "recent")">Plus récents</option>
+                <option value="price_asc" selected="@(filter.Sort == "price_asc")">Prix croissant</option>
+                <option value="price_desc" selected="@(filter.Sort == "price_desc")">Prix décroissant</option>
+                <option value="surface_asc" selected="@(filter.Sort == "surface_asc")">Surface croissante</option>
+                <option value="surface_desc" selected="@(filter.Sort == "surface_desc")">Surface décroissante</option>
+            </select>
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <input type="number" min="0" name="MinPrice" value="@filter.MinPrice" class="form-control" placeholder="Prix min" aria-label="Prix minimum" />
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <input type="number" min="0" name="MaxPrice" value="@filter.MaxPrice" class="form-control" placeholder="Prix max" aria-label="Prix maximum" />
+        </div>
+        <div class="col-md-4 col-xl-2">
+            <input type="number" min="0" name="MinSurface" value="@filter.MinSurface" class="form-control" placeholder="Surface min (m²)" aria-label="Surface minimum" />
+        </div>
+        <div class="col-md-6 col-xl-2">
+            <input type="number" min="0" name="Bedrooms" value="@filter.Bedrooms" class="form-control" placeholder="Chambres (min)" aria-label="Chambres minimum" />
+        </div>
+        <div class="col-md-6 col-xl-2">
+            <input type="number" min="0" name="Bathrooms" value="@filter.Bathrooms" class="form-control" placeholder="Salles de bain (min)" aria-label="Salles de bain minimum" />
+        </div>
+        <div class="col-xl-2 d-flex align-items-center">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="OnlyAvailable" name="OnlyAvailable" value="true" checked="@filter.OnlyAvailable" />
+                <label class="form-check-label" for="OnlyAvailable">Disponibles seulement</label>
+            </div>
+        </div>
+        <div class="col-12 d-flex flex-wrap gap-3">
+            @foreach (var feature in features)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="f@(feature.Id)" name="FeatureIds" value="@feature.Id" checked="@filter.FeatureIds.Contains(feature.Id)" />
+                    <label class="form-check-label" for="f@(feature.Id)">@feature.Name</label>
+                </div>
+            }
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Effacer</a>
+        </div>
+    </div>
+</form>
+
+<p class="text-muted">@Model.Count logement(s) trouvé(s)</p>
+
+<div class="row g-3">
+    @foreach (var property in Model)
+    {
+        <div class="col-md-6 col-xl-4">
+            <partial name="_Card" model="property" />
+        </div>
+    }
+    @if (Model.Count == 0)
+    {
+        <div class="col-12"><div class="alert alert-light border">Aucun logement ne correspond à votre recherche.</div></div>
+    }
+</div>

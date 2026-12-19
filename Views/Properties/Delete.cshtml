@@ -1,0 +1,19 @@
+@using Darna.Models
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model Property
+@{
+    ViewData["Title"] = "Supprimer un logement";
+}
+<div class="card card-body form-card">
+    <div class="alert alert-danger">Voulez-vous vraiment supprimer ce logement ? Il ne sera plus visible dans le catalogue.</div>
+    <dl class="row">
+        <dt class="col-sm-4">Titre</dt><dd class="col-sm-8">@Model.Name</dd>
+        <dt class="col-sm-4">Ville</dt><dd class="col-sm-8">@Model.City</dd>
+        <dt class="col-sm-4">Type</dt><dd class="col-sm-8">@(Model.PropertyType?.Name ?? "—")</dd>
+        <dt class="col-sm-4">Loyer</dt><dd class="col-sm-8">@Model.MonthlyRent.ToString("0.###") DT</dd>
+    </dl>
+    <form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+        <a asp-action="Manage" class="btn btn-outline-secondary">Annuler</a>
+    </form>
+</div>
