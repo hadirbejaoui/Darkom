@@ -1,8 +1,52 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Accueil";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Grande bannière avec vidéo -->
+<section class="home-video">
+    <video autoplay muted loop playsinline poster="~/images/accueil-poster.jpg">
+        <source src="~/videos/accueil.mp4" type="video/mp4" />
+    </video>
+    <div class="home-video-text">
+        <h1>Trouvez le logement <em>qui vous ressemble</em></h1>
+        <p>Avec Darna, cherchez, réservez et gérez votre location en toute simplicité.</p>
+        <form class="search-box" method="get" asp-controller="Properties" asp-action="Index">
+            <input type="text" name="Search" placeholder="Rechercher un logement, une ville..." aria-label="Rechercher" />
+            <button type="submit" class="btn btn-dn">Rechercher</button>
+        </form>
+    </div>
+</section>
+
+<h2 class="h4 fw-bold mt-5 mb-3">Un chez-vous pour chaque envie</h2>
+<div class="row g-4">
+    @foreach (var (image, titre, texte) in new[]
+    {
+        ("salon.jpg", "Appartements", "Lumineux et bien situés, en ville."),
+        ("studio.jpg", "Studios", "Parfaits pour les étudiants et les jeunes actifs."),
+        ("villa.jpg", "Villas et maisons", "De l'espace et un jardin pour toute la famille.")
+    })
+    {
+        <div class="col-md-4">
+            <a class="home-card" asp-controller="Properties" asp-action="Index">
+                <img src="@Url.Content("~/images/" + image)" alt="@titre" />
+                <div>
+                    <strong>@titre</strong>
+                    <span>@texte</span>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<h2 class="h4 fw-bold mt-5 mb-3">Comment ça marche ?</h2>
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="home-step"><i class="bi bi-search"></i><strong>1. Cherchez</strong><span>Filtrez par ville, type et budget.</span></div>
+    </div>
+    <div class="col-md-4">
+        <div class="home-step"><i class="bi bi-calendar-check"></i><strong>2. Réservez</strong><span>Envoyez votre demande au propriétaire.</span></div>
+    </div>
+    <div class="col-md-4">
+        <div class="home-step"><i class="bi bi-house-heart"></i><strong>3. Emménagez</strong><span>Votre contrat est généré en PDF.</span></div>
+    </div>
 </div>

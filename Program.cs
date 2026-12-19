@@ -94,6 +94,12 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await db.Database.MigrateAsync();
     await DbSeeder.SeedAsync(scope.ServiceProvider);
+
+    // Données fausses pour les essais (jamais en production)
+    if (app.Environment.IsDevelopment())
+    {
+        await DemoSeeder.SeedAsync(scope.ServiceProvider);
+    }
 }
 
 app.Run();
