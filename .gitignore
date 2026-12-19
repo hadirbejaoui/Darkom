@@ -9,3 +9,6 @@ BuildHost-netcore/
 appsettings.Development.json
 # Images envoyées par les utilisateurs
 wwwroot/uploads/
+
+# Comptes de test (reste seulement sur le PC)
+COMPTES-TEST.md
